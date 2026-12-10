@@ -1,2 +1,6 @@
 ---
-nagiosadminpass: asdf;lkj
+# Variables shared by every play.
+# Why: the Nagios web admin password used to be committed here in plain text. It is now read from the
+# NAGIOS_ADMIN_PASSWORD environment variable on the machine running Ansible (or override it with
+# ansible-vault). The nagios role refuses to run if it is unset or shorter than 12 characters.
+nagiosadminpass: "{{ lookup('ansible.builtin.env', 'NAGIOS_ADMIN_PASSWORD') }}"

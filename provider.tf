@@ -1,5 +1,7 @@
+# AWS provider and version constraints. Credentials come from the standard AWS chain (environment,
+# ~/.aws profile or SSO), never from this repository.
 provider "aws" {
-  region = "ap-south-1"
+  region = var.aws_region
 }
 
 terraform {

@@ -1,4 +1,5 @@
 ---
+# Configures the Nagios monitoring server (see roles/nagios).
 - hosts: nagios
   remote_user: ubuntu
   become: true
