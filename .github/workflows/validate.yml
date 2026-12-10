@@ -1,0 +1,36 @@
+# Static checks for the Terraform and Ansible code: formatting, terraform validate (no backend and no
+# AWS credentials, so it can't touch real infrastructure) and an Ansible syntax check.
+name: validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container: hashicorp/terraform:1.13
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend=false -input=false
+      - run: terraform validate
+
+  ansible:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Ansible and collections
+        run: |
+          pipx install ansible-core
+          ansible-galaxy collection install -r requirements.yml
+      - name: Syntax check
+        run: |
+          printf '[nagios]\nnagios_server ansible_host=127.0.0.1 private_ip=10.0.0.1\n[app]\napp_server ansible_host=127.0.0.1 private_ip=10.0.0.2\n' > ci-inventory.ini
+          ansible-playbook --syntax-check -i ci-inventory.ini site.yml
