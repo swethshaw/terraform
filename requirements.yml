@@ -1,0 +1,8 @@
+---
+# Ansible collections used by the playbooks. Install with:
+#   ansible-galaxy collection install -r requirements.yml
+# Why: docker_container/docker_image live in community.docker and ufw in community.general; without
+# these collections the playbooks fail before running a task.
+collections:
+  - name: community.general
+  - name: community.docker

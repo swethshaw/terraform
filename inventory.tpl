@@ -1,3 +1,4 @@
+# Ansible inventory template rendered by main.tf into inventory.ini (git-ignored: it holds live IPs).
 [nagios]
 nagios_server ansible_host=${nagios_public_ip} private_ip=${nagios_private_ip}
 

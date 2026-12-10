@@ -1,4 +1,5 @@
 ---
+# Entry playbook: configures the app server, then the Nagios server.
 - name: Run App Playbook
   import_playbook: app.yml
 

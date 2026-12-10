@@ -1,0 +1,7 @@
+# Example inputs. Copy to terraform.tfvars (git-ignored) and replace every value.
+vpc_id            = "vpc-0123456789abcdef0"
+subnet_id         = "subnet-0123456789abcdef0"
+key_name          = "my-keypair"
+private_key_path  = "~/.ssh/my-keypair.pem"
+admin_cidr_blocks = ["203.0.113.10/32"] # your public IP; 0.0.0.0/0 is rejected
+# nagios_ui_cidr_blocks = ["203.0.113.10/32"]

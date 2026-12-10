@@ -1,4 +1,14 @@
 ---
+# Builds Nagios Core 4.4.6 and the plugins from source, configures Apache, creates the web admin user and
+# registers the app server. The password check runs first so a missing secret fails fast, before the build.
+- name: Require a Nagios admin password from the environment
+  ansible.builtin.assert:
+    that:
+      - nagiosadminpass | length >= 12
+    fail_msg: "Set NAGIOS_ADMIN_PASSWORD (12+ characters) before running this playbook."
+    quiet: true
+  no_log: true
+
 - name: Install dependencies
   ansible.builtin.apt:
     name:
@@ -120,21 +130,21 @@
 - name: Enable and update firewall rules
   block:
     - name: Allow Apache through firewall
-      ansible.builtin.ufw:
+      community.general.ufw:
         rule: allow
         name: "Apache"
 
     - name: Allow SSH through firewall
-      ansible.builtin.ufw:
+      community.general.ufw:
         rule: allow
         name: "OpenSSH"
 
     - name: Enable UFW firewall
-      ansible.builtin.ufw:
+      community.general.ufw:
         state: enabled
 
     - name: Reload UFW firewall
-      ansible.builtin.ufw:
+      community.general.ufw:
         state: reloaded
 
 - name: Restart Apache service
@@ -144,9 +154,12 @@
 
 - name: Create Nagios admin web user with htpasswd
   ansible.builtin.command:
-    cmd: htpasswd -cb /usr/local/nagios/etc/htpasswd.users nagiosadmin {{ nagiosadminpass }}
+    # -i reads the password from stdin, so it never appears in the process list or Ansible output.
+    cmd: htpasswd -c -i /usr/local/nagios/etc/htpasswd.users nagiosadmin
+    stdin: "{{ nagiosadminpass }}"
   args:
     creates: /usr/local/nagios/etc/htpasswd.users
+  no_log: true
 
 - name: Download, extract, configure, compile and install nagios-plugins
   block:
